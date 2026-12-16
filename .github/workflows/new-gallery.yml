@@ -81,16 +81,29 @@ jobs:
           BRANCH: ${{ steps.file.outputs.branch }}
           BASE: ${{ github.ref_name }}
         run: |
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-            echo "::error::Branch $BRANCH already exists. Merge or delete it, or pick another URL name."
+            # A re-run after the PR step failed: the branch is already pushed.
+            open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=open" --jq '.[0].html_url // empty')
+            if [ -n "$open" ]; then
+              echo "::error::$BRANCH already has an open pull request: $open"
+              exit 1
+            fi
+            echo "Branch $BRANCH already exists; opening a pull request for it."
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git switch -c "$BRANCH"
+            git add "$FILE"
+            git commit -m "Add gallery: $SLUG"
+            git push origin "$BRANCH"
+          fi
+          body=$(printf 'Adds `%s`.\n\nTitle, description and date come from the Immich album. Check the Cloudflare preview below, then merge to publish at /gallery/%s.\n\n```yaml\n%s\n```\n' "$FILE" "$SLUG" "$(cat "$FILE")")
+          if ! url=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Add gallery: $SLUG" -f head="$BRANCH" -f base="$BASE" -f body="$body" --jq .html_url 2>err.txt); then
+            cat err.txt
+            if grep -q 'not permitted to create or approve pull requests' err.txt; then
+              echo "::error::The gallery is on branch $BRANCH, but GitHub blocked opening the PR. Turn on 'Allow GitHub Actions to create and approve pull requests' at $repo_url/settings/actions and re-run this job, or open the PR yourself: $repo_url/compare/$BASE...$BRANCH"
+            fi
             exit 1
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "$BRANCH"
-          git add "$FILE"
-          git commit -m "Add gallery: $SLUG"
-          git push origin "$BRANCH"
-          body=$(printf 'Adds `%s`.\n\nTitle, description and date come from the Immich album. Check the Cloudflare preview below, then merge to publish at /gallery/%s.\n\n```yaml\n%s\n```\n' "$FILE" "$SLUG" "$(cat "$FILE")")
-          url=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Add gallery: $SLUG" -f head="$BRANCH" -f base="$BASE" -f body="$body" --jq .html_url)
           echo "Pull request: $url" | tee -a "$GITHUB_STEP_SUMMARY"
