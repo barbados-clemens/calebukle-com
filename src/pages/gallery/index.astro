@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedGalleries, coverOf } from '../../lib/galleries';
+
+const galleries = await getPublishedGalleries();
+---
+
+<BaseLayout title="Gallery | Caleb Ukle" description="Photos from trips and things I've seen.">
+  <h1>Gallery</h1>
+  {galleries.length === 0 && <p>No galleries yet.</p>}
+  <ul class="albums">
+    {galleries.map((g) => {
+      const cover = coverOf(g);
+      return (
+        <li>
+          <a href={`/gallery/${g.id}`}>
+            <img
+              src={cover.src}
+              srcset={cover.srcset}
+              sizes="(min-width: 680px) 320px, 100vw"
+              width={cover.width}
+              height={cover.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <h2>{g.data.title}</h2>
+            <p class="meta">
+              <time datetime={g.data.date.toISOString()}>
+                {g.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })}
+              </time>
+              <span> • {g.data.photos.length} photos</span>
+            </p>
+            {g.data.description && <p>{g.data.description}</p>}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</BaseLayout>
+
+<style>
+  .albums {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+  .albums a {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+  }
+  .albums img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+    display: block;
+  }
+  .albums h2 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1.25rem;
+  }
+  .albums a:hover h2 {
+    color: var(--color-link);
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    margin: 0 0 0.5rem;
+  }
+</style>
