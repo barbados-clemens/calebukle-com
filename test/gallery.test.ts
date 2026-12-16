@@ -105,7 +105,7 @@ describe('the mock catches requests the real Immich API would not accept', () =>
 
   test('invalid enum values', async () => {
     await post({ filter: { albumIds: { any: [album.id] } }, orderBy: { field: 'takenAt', direction: 'asc' } });
-    assert.match(take().join('\n'), /orderBy\/field must be equal to one of the allowed values/);
+    assert.match(take().join('\n'), /orderBy\.field: Invalid option/);
   });
 
   test('unknown fields and endpoints', async () => {
@@ -113,10 +113,10 @@ describe('the mock catches requests the real Immich API would not accept', () =>
     await fetch(`${mock.url}/api/albums/${album.id}/assets`, { headers: { 'x-api-key': mock.apiKey } });
     await fetch(`${mock.url}/api/assets/${album.photos[0].id}/thumbnail?size=huge&extra=1`, { headers: { 'x-api-key': mock.apiKey } });
     const v = take().join('\n');
-    assert.match(v, /filter must NOT have additional properties/);
+    assert.match(v, /filter: Unrecognized key: "bogus"/);
     assert.match(v, /GET \/api\/albums\/[^:]+\/assets: not an endpoint/);
     assert.match(v, /unknown query parameter "extra"/);
-    assert.match(v, /"size"=huge data must be equal to one of the allowed values/);
+    assert.match(v, /"size"=huge \(value\): Invalid option/);
   });
 });
 

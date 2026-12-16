@@ -11,35 +11,49 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import Ajv, { type ValidateFunction } from 'ajv';
+import { z } from 'astro/zod';
 import sharp from 'sharp';
 
 const spec = JSON.parse(readFileSync(new URL('./fixtures/immich-openapi.json', import.meta.url), 'utf8'));
 const schemas: Record<string, any> = spec.components.schemas;
 
-/** OpenAPI 3.0 `nullable: true` → JSON Schema `anyOf [..., null]` (also covers $ref/allOf + nullable). */
+/**
+ * OpenAPI 3.0 → JSON Schema that zod's fromJSONSchema understands:
+ * `nullable: true` becomes `anyOf [..., null]`, and component refs become $defs.
+ */
 function toJsonSchema(node: any): any {
   if (Array.isArray(node)) return node.map(toJsonSchema);
   if (!node || typeof node !== 'object') return node;
-  const out = Object.fromEntries(Object.entries(node).map(([k, v]) => [k, toJsonSchema(v)]));
+  const out = Object.fromEntries(
+    Object.entries(node).map(([k, v]) => [
+      k,
+      k === '$ref' ? (v as string).replace('#/components/schemas/', '#/$defs/') : toJsonSchema(v),
+    ]),
+  );
+  // zod builds `pattern` regexes without the u flag, so \p{...} classes (in
+  // Immich's email pattern) never match. Fall back to zod's own format check.
+  if (typeof out.pattern === 'string' && out.pattern.includes('\\p{') && out.format) delete out.pattern;
   if (out.nullable !== true) return out;
-  const { nullable: _, description, deprecated, ...rest } = out;
-  return { description, deprecated, anyOf: [rest, { type: 'null' }] };
+  const { nullable: _, description: __, deprecated: ___, ...rest } = out;
+  return { anyOf: [rest, { type: 'null' }] };
+}
+const $defs = toJsonSchema(schemas);
+
+const compiled = new Map<string, z.ZodType>();
+function validatorFor(schema: object): z.ZodType {
+  const key = JSON.stringify(schema);
+  let zod = compiled.get(key);
+  if (!zod) {
+    zod = z.fromJSONSchema({ $defs, ...toJsonSchema(schema) } as any) as z.ZodType;
+    compiled.set(key, zod);
+  }
+  return zod;
 }
 
-// Formats are covered by the spec's own `pattern`s, so format validation isn't needed.
-const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: false });
-ajv.addSchema({ components: { schemas: toJsonSchema(schemas) } }, 'immich');
-const compiled = new Map<string, ValidateFunction>();
-function validatorFor(schema: object): ValidateFunction {
-  const key = JSON.stringify(schema);
-  let fn = compiled.get(key);
-  if (!fn) {
-    const rewritten = JSON.parse(key.replaceAll('"#/components/schemas/', '"immich#/components/schemas/'));
-    fn = ajv.compile(toJsonSchema(rewritten));
-    compiled.set(key, fn);
-  }
-  return fn;
+/** null if valid, else a readable list of problems. */
+function problems(schema: object, value: unknown): string | null {
+  const r = validatorFor(schema).safeParse(value);
+  return r.success ? null : r.error.issues.map((i) => `${i.path.join('.') || '(value)'}: ${i.message}`).join('; ');
 }
 
 /** Paths to fields the client sent that the spec marks `deprecated`. */
@@ -201,8 +215,8 @@ function checkParams(label: string, op: any, pathParams: Record<string, string>,
     if (p.deprecated) violations.push(`${label}: deprecated parameter "${p.name}"`);
     const schema = p.schema.$ref ? schemas[p.schema.$ref.split('/').pop()] : p.schema;
     const value = schema.type === 'boolean' ? (raw === 'true' ? true : raw === 'false' ? false : raw) : raw;
-    const validate = validatorFor(p.schema);
-    if (!validate(value)) violations.push(`${label}: ${p.in} parameter "${p.name}"=${raw} ${ajv.errorsText(validate.errors)}`);
+    const problem = problems(p.schema, value);
+    if (problem) violations.push(`${label}: ${p.in} parameter "${p.name}"=${raw} ${problem}`);
   }
 }
 
@@ -233,8 +247,8 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
 
     const send = (status: number, body: unknown, responseSchema?: object) => {
       if (responseSchema) {
-        const validate = validatorFor(responseSchema);
-        if (!validate(body)) mock.violations.push(`MOCK BUG ${label} response: ${ajv.errorsText(validate.errors)}`);
+        const p = problems(responseSchema, body);
+        if (p) mock.violations.push(`MOCK BUG ${label} response: ${p}`);
       }
       res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     };
@@ -251,8 +265,8 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
       const body = await readJson(req);
       const bodySchema = route.op.requestBody?.content?.['application/json']?.schema;
       if (bodySchema) {
-        const validate = validatorFor(bodySchema);
-        if (!validate(body)) mock.violations.push(`${label} body: ${ajv.errorsText(validate.errors)}`);
+        const p = problems(bodySchema, body);
+        if (p) mock.violations.push(`${label} body: ${p}`);
         for (const f of deprecatedFields(body, bodySchema)) mock.violations.push(`${label} body: deprecated field "${f}"`);
       } else if (body !== undefined) {
         mock.violations.push(`${label}: sent a body the endpoint doesn't take`);
