@@ -3,7 +3,7 @@ name: New gallery
 # Fill in the form under Actions → New gallery → Run workflow. It adds
 # src/content/galleries/<url name>.md on a new branch and opens a pull request;
 # merge the PR to publish. Title, description and date come from the Immich album.
-# Needs repo secrets IMMICH_URL and IMMICH_API_KEY (album.read is enough) to make
+# Needs IMMICH_URL (repo variable or secret) and secret IMMICH_API_KEY (album.read) to make
 # the URL name from the album name; without them, fill in the URL name field.
 on:
   workflow_dispatch:
@@ -57,7 +57,7 @@ jobs:
           CAMERA: ${{ inputs.camera }}
           LOCATION: ${{ inputs.location }}
           DRAFT: ${{ inputs.draft }}
-          IMMICH_URL: ${{ secrets.IMMICH_URL }}
+          IMMICH_URL: ${{ vars.IMMICH_URL || secrets.IMMICH_URL }}
           IMMICH_API_KEY: ${{ secrets.IMMICH_API_KEY }}
         run: |
           args=(--album "$ALBUM" --camera "$CAMERA" --location "$LOCATION")

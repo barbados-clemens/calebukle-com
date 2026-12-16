@@ -31,8 +31,8 @@ IMMICH_URL=… IMMICH_API_KEY=… node scripts/new-gallery.mjs --album <album UR
 Builds need `IMMICH_URL` and `IMMICH_API_KEY`, set for both Production and Preview in Cloudflare Pages.
 The API key needs `album.read`, `asset.read` and `asset.view`.
 
-The New gallery workflow reads the album name with repo secrets `IMMICH_URL` and `IMMICH_API_KEY`
-(Settings → Secrets and variables → Actions). Use a separate key with only `album.read`.
+The New gallery workflow reads the album name with `IMMICH_URL` (a repo variable or secret) and the
+secret `IMMICH_API_KEY` (Settings → Secrets and variables → Actions). Use a separate key with only `album.read`.
 Photo descriptions in Immich become captions. A tag like `Film stock: Kodak Tri-X 400` sets the film stock.
 
 ## Commands
