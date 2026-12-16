@@ -221,7 +221,10 @@ export async function buildGallery(
   // The supported way to list them (with EXIF) is POST /search/metadata with
   // filter.albumIds and cursor paging (added in v3.2.0; the top-level
   // albumIds/page/order fields are deprecated). Needs album.read + asset.read.
-  const album = await immich<{ albumName: string; assetCount: number }>(env, `/albums/${cfg.albumId}`);
+  const album = await immich<{ albumName: string; assetCount: number; albumThumbnailAssetId?: string | null }>(
+    env,
+    `/albums/${cfg.albumId}`,
+  );
   const found: ImmichAsset[] = [];
   let cursor: string | undefined;
   do {
@@ -314,7 +317,7 @@ export async function buildGallery(
       camera: cameraFields(exif, cfg.exif.camera, film),
       location: locationFor(exif, override.location ?? cfg.exif.location),
     };
-    return { photo, isCover: asset.id === cfg.cover };
+    return { photo, assetId: asset.id };
   });
 
   // Remove renditions of photos no longer in the album.
@@ -328,11 +331,14 @@ export async function buildGallery(
     if (!p.alt) p.alt = `${cfg.title}, photo ${i + 1} of ${result.length}`;
   });
 
-  if (cfg.cover && !photos.some((p) => p.isCover)) {
-    ctx.logger.warn(`${slug}: cover ${cfg.cover} is not a visible photo in the album; using the first photo.`);
+  // Cover: frontmatter `cover`, else the album's cover in Immich, else the first photo.
+  const visible = (id?: string | null) => photos.find((p) => p.assetId === id);
+  if (cfg.cover && !visible(cfg.cover)) {
+    ctx.logger.warn(`${slug}: cover ${cfg.cover} is not a visible photo in the album; using the album's cover in Immich.`);
   }
+  const cover = visible(cfg.cover) ?? visible(album.albumThumbnailAssetId);
   ctx.logger.info(`${slug}: ${result.length} photos from "${album.albumName}"`);
-  return { photos: result, coverKey: photos.find((p) => p.isCover)?.photo.key };
+  return { photos: result, coverKey: cover?.photo.key };
 }
 
 export function immichGalleryLoader(options: { base: string }): Loader {

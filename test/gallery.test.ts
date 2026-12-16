@@ -240,7 +240,10 @@ describe('buildGallery against a spec-checked Immich', () => {
   });
 
   test('hidden photos and cover', async () => {
-    const [first, second, third] = [...album.photos].sort((a, b) => a.localDateTime.localeCompare(b.localDateTime));
+    const [first, second, third, fourth] = [...album.photos].sort((a, b) => a.localDateTime.localeCompare(b.localDateTime));
+    album.thumbnailId = fourth.id; // the album's cover in Immich
+
+    // Frontmatter cover wins over the album's cover.
     const r = await buildGallery(
       ctx(),
       env(),
@@ -251,10 +254,19 @@ describe('buildGallery against a spec-checked Immich', () => {
     assert.equal(r.coverKey, r.photos[1].key); // third, now second after hiding the first
     assert.ok(!mock.downloads.includes(first.id), 'hidden photo was downloaded');
 
-    const missing = await buildGallery(ctx(), env(), 'trip', config(album.id, { cover: first.id, overrides: { [first.id]: { hide: true } } }));
-    assert.equal(missing.coverKey, undefined);
+    // No frontmatter cover: the album's cover in Immich.
+    const fromAlbum = await buildGallery(ctx(), env(), 'trip', config(album.id));
+    assert.equal(fromAlbum.coverKey, fromAlbum.photos[3].key);
+
+    // Frontmatter cover hidden: warn, then fall back to the album's cover.
+    const hidden = await buildGallery(ctx(), env(), 'trip', config(album.id, { cover: second.id, overrides: { [second.id]: { hide: true } } }));
+    assert.equal(hidden.coverKey, hidden.photos[2].key);
     assert.ok(logs.some((l) => l.startsWith('warn') && l.includes('cover')));
-    void second;
+
+    // Album cover hidden or unset too: no coverKey, so pages use the first photo.
+    album.thumbnailId = null;
+    const none = await buildGallery(ctx(), env(), 'trip', config(album.id));
+    assert.equal(none.coverKey, undefined);
   });
 
   test('cached renditions are reused; edited or removed photos are refreshed', async () => {
