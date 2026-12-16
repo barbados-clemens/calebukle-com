@@ -88,9 +88,14 @@ function loadImmichEnv() {
   } catch {
     /* ignore malformed .env; missing vars are reported below */
   }
-  const url = process.env.IMMICH_URL?.replace(/\/+$/, '');
-  const apiKey = process.env.IMMICH_API_KEY;
-  return url && apiKey ? { url, apiKey } : null;
+  const url = process.env.IMMICH_URL?.trim().replace(/\/+$/, '');
+  const apiKey = process.env.IMMICH_API_KEY?.trim();
+  if (url && apiKey) return { env: { url, apiKey }, missing: [] };
+  // Name what's missing (never values), and any near-miss names, so a build
+  // log shows e.g. a variable set for the wrong environment or misspelled.
+  const missing = [!url && 'IMMICH_URL', !apiKey && 'IMMICH_API_KEY'].filter(Boolean) as string[];
+  const similar = Object.keys(process.env).filter((k) => /immich/i.test(k) && k !== 'IMMICH_URL' && k !== 'IMMICH_API_KEY');
+  return { env: null, missing, similar };
 }
 
 async function immich<T>(env: ImmichEnv, apiPath: string, body?: unknown): Promise<T> {
@@ -336,7 +341,7 @@ export function immichGalleryLoader(options: { base: string }): Loader {
   return {
     name: 'immich-gallery-loader',
     load: async (ctx) => {
-      const env = loadImmichEnv();
+      const { env, missing, similar = [] } = loadImmichEnv();
       const isBuild = process.env.NODE_ENV === 'production';
       const pending: Promise<void>[] = [];
 
@@ -344,7 +349,9 @@ export function immichGalleryLoader(options: { base: string }): Loader {
         const cfg = entry.data as unknown as GalleryConfig;
         if (cfg.draft) return;
         if (!env) {
-          const msg = 'IMMICH_URL / IMMICH_API_KEY not set; galleries will have no photos.';
+          const msg =
+            `${missing.join(' and ')} not set in this build's environment; galleries will have no photos.` +
+            (similar.length ? ` Similar variables that are set: ${similar.join(', ')}.` : '');
           if (isBuild) throw new Error(msg);
           ctx.logger.warn(msg);
           return;

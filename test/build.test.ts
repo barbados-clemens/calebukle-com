@@ -80,7 +80,15 @@ test('builds: failures stop the build, and a later build still gets the photos',
   await t.test('without Immich credentials the production build fails', async () => {
     const res = await build({});
     assert.notEqual(res.code, 0);
-    assert.match(res.output, /IMMICH_URL \/ IMMICH_API_KEY not set/);
+    assert.match(res.output, /IMMICH_URL and IMMICH_API_KEY not set/);
+  });
+
+  await t.test('the error names the missing variable and near-miss names', async () => {
+    const res = await build({ IMMICH_URL: mock.url, IMMICH_APIKEY: 'typo' });
+    assert.notEqual(res.code, 0);
+    assert.match(res.output, /IMMICH_API_KEY not set in this build's environment/);
+    assert.match(res.output, /Similar variables that are set: IMMICH_APIKEY\./);
+    assert.ok(!res.output.includes('typo'), 'printed a variable value');
   });
 
   await t.test('if Immich errors the production build fails', async () => {
