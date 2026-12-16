@@ -92,7 +92,7 @@ function loadImmichEnv() {
   return url && apiKey ? { url, apiKey } : null;
 }
 
-async function immich<T>(env: { url: string; apiKey: string }, apiPath: string, body?: unknown): Promise<T> {
+async function immich<T>(env: ImmichEnv, apiPath: string, body?: unknown): Promise<T> {
   const res = await fetch(`${env.url}/api${apiPath}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: {
@@ -108,7 +108,7 @@ async function immich<T>(env: { url: string; apiKey: string }, apiPath: string, 
   return (await res.json()) as T;
 }
 
-async function immichBytes(env: { url: string; apiKey: string }, apiPath: string): Promise<Buffer> {
+async function immichBytes(env: ImmichEnv, apiPath: string): Promise<Buffer> {
   const res = await fetch(`${env.url}/api${apiPath}`, { headers: { 'x-api-key': env.apiKey } });
   if (!res.ok) throw new Error(`Immich ${apiPath} → HTTP ${res.status} ${res.statusText}`);
   return Buffer.from(await res.arrayBuffer());
@@ -178,9 +178,20 @@ function locationFor(exif: ImmichExif, level: LocationLevel): GalleryPhoto['loca
   }
 }
 
-async function buildGallery(
-  ctx: LoaderContext,
-  env: { url: string; apiKey: string },
+/** The parts of Astro's LoaderContext buildGallery uses (tests pass a stand-in). */
+export interface GalleryContext {
+  logger: Pick<LoaderContext['logger'], 'info' | 'warn'>;
+  config: { publicDir: URL };
+}
+
+export interface ImmichEnv {
+  url: string;
+  apiKey: string;
+}
+
+export async function buildGallery(
+  ctx: GalleryContext,
+  env: ImmichEnv,
   slug: string,
   cfg: GalleryConfig,
 ): Promise<{ photos: GalleryPhoto[]; coverKey?: string }> {
