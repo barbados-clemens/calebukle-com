@@ -94,6 +94,8 @@ export interface MockAlbum {
   id: string;
   albumName: string;
   photos: MockPhoto[];
+  /** The album's cover in Immich; defaults to its first photo, as Immich does. */
+  thumbnailId?: string | null;
 }
 
 export interface Mock {
@@ -285,7 +287,7 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
               id: album.id,
               albumName: album.albumName,
               description: '',
-              albumThumbnailAssetId: album.photos[0]?.id ?? null,
+              albumThumbnailAssetId: album.thumbnailId !== undefined ? album.thumbnailId : (album.photos[0]?.id ?? null),
               albumUsers: [{ role: 'editor', user: OWNER }],
               // Immich doesn't count trashed assets in an album.
               assetCount: album.photos.filter((p) => !p.isTrashed).length,

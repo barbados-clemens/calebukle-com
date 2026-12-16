@@ -6,7 +6,7 @@ description: Ring road, ten days in March.
 date: 2026-03-20
 # From the Immich album URL: https://immich.example.com/albums/<albumId>
 albumId: 00000000-0000-0000-0000-000000000000
-# cover: <asset id>        # optional, defaults to the first photo
+# cover: <asset id>        # optional; defaults to the album's cover in Immich
 # order: asc               # asc (oldest first) or desc
 # draft: true              # skip fetching and hide from the site
 

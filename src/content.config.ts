@@ -29,7 +29,7 @@ const galleries = defineCollection({
     date: z.coerce.date(),
     /** Immich album ID (from the album URL), not its name. */
     albumId: z.uuid(),
-    /** Immich asset ID to use as the cover; defaults to the first photo. */
+    /** Immich asset ID to use as the cover; defaults to the album's cover in Immich, then the first photo. */
     cover: z.uuid().optional(),
     draft: z.boolean().default(false),
     order: z.enum(['asc', 'desc']).default('asc'),
