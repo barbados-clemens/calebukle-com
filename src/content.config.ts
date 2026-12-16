@@ -6,9 +6,6 @@ const blog = defineCollection({
   loader: glob({
     pattern: '**/*.md',
     base: './src/content/blog',
-    // Keep the file name as-is (the default slugifies and lowercases it),
-    // so existing URLs like /blog/ODBC-Driver-... don't change.
-    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
   }),
   schema: z.object({
     title: z.string(),
