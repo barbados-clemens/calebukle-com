@@ -1,0 +1,3 @@
+# Blog post IDs are now Astro's default lowercase slugs; keep the old URL working.
+/blog/ODBC-Driver-and-OLEDB-Provider-Issues-and-Potential-Fixes   /blog/odbc-driver-and-oledb-provider-issues-and-potential-fixes/  301
+/blog/ODBC-Driver-and-OLEDB-Provider-Issues-and-Potential-Fixes/  /blog/odbc-driver-and-oledb-provider-issues-and-potential-fixes/  301

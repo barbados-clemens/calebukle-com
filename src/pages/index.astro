@@ -26,7 +26,7 @@ const publishedPosts = allPosts
 
       return (
         <article class="post-card">
-          <a href={`/blog/${post.id.replace('.md', '')}`}>
+          <a href={`/blog/${post.id}`}>
             <h2>{post.data.title}</h2>
             <p class="post-description">{post.data.description}</p>
             <div class="post-meta">
