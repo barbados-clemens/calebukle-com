@@ -96,6 +96,7 @@ export interface MockAlbum {
   photos: MockPhoto[];
   /** The album's cover in Immich; defaults to its first photo, as Immich does. */
   thumbnailId?: string | null;
+  description?: string;
 }
 
 export interface Mock {
@@ -286,7 +287,11 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
             {
               id: album.id,
               albumName: album.albumName,
-              description: '',
+              description: album.description ?? '', // Immich 3 sends "" rather than null
+              // UTC form of the earliest photo's local time, as Immich reports it.
+              ...(album.photos.length
+                ? { startDate: `${album.photos.map((p) => p.localDateTime).sort()[0]}.000Z` }
+                : {}),
               albumThumbnailAssetId: album.thumbnailId !== undefined ? album.thumbnailId : (album.photos[0]?.id ?? null),
               albumUsers: [{ role: 'editor', user: OWNER }],
               // Immich doesn't count trashed assets in an album.

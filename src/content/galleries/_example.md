@@ -1,9 +1,12 @@
 ---
 # Files starting with "_" are ignored. Copy this to e.g. iceland-2026.md;
 # the file name becomes the URL: /gallery/iceland-2026
-title: Iceland 2026
-description: Ring road, ten days in March.
-date: 2026-03-20
+# Easiest: use the "New gallery" workflow (see README); it writes this for you.
+# Optional: title, description and date default to the Immich album's name,
+# description and start date. Set them here only to override.
+# title: Iceland 2026
+# description: Ring road, ten days in March.
+# date: 2026-03-20
 # From the Immich album URL: https://immich.example.com/albums/<albumId>
 albumId: 00000000-0000-0000-0000-000000000000
 # cover: <asset id>        # optional; defaults to the album's cover in Immich
