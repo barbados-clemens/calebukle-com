@@ -1,0 +1,299 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { render } from 'astro:content';
+import { getPublishedGalleries, coverOf, type Gallery } from '../../lib/galleries';
+
+export async function getStaticPaths() {
+  const galleries = await getPublishedGalleries();
+  return galleries.map((gallery) => ({ params: { slug: gallery.id }, props: { gallery } }));
+}
+
+const { gallery } = Astro.props as { gallery: Gallery };
+const { title, description, date, photos } = gallery.data;
+const { Content } = await render(gallery);
+const cover = coverOf(gallery);
+
+const fmtDate = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+    : undefined;
+
+// Everything the lightbox shows, built once here so markup and script agree.
+const details = photos.map((p) => {
+  const meta = [
+    p.location?.label,
+    p.location?.lat != null ? `${p.location.lat}, ${p.location.lon}` : undefined,
+    fmtDate(p.takenAt),
+  ].filter(Boolean);
+  return { src: p.src, srcset: p.srcset, alt: p.alt, caption: p.caption ?? '', meta: meta.join(' • '), camera: p.camera.join(' • ') };
+});
+---
+
+<BaseLayout title={`${title} | Gallery | Caleb Ukle`} description={description ?? title} image={cover.src}>
+  <div class="gallery-page">
+    <div class="intro">
+      <p class="crumb"><a href="/gallery">← Gallery</a></p>
+      <h1>{title}</h1>
+      {description && <p class="description">{description}</p>}
+      <p class="meta">
+        <time datetime={date.toISOString()}>
+          {date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' })}
+        </time>
+        <span> • {photos.length} photos</span>
+      </p>
+      <Content />
+    </div>
+
+    <ul class="grid">
+      {photos.map((p, i) => (
+        <li style={`--ar: ${p.width / p.height}`}>
+          <a href={p.src} data-index={i} aria-label={`Open photo ${i + 1}: ${p.alt}`}>
+            <img
+              src={p.src}
+              srcset={p.srcset}
+              sizes="(min-width: 1200px) 400px, (min-width: 640px) 50vw, 100vw"
+              width={p.width}
+              height={p.height}
+              alt={p.alt}
+              loading={i < 6 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <figure>
+      <img alt="" sizes="100vw" />
+      <figcaption>
+        <p class="caption"></p>
+        <p class="details"></p>
+        <p class="camera"></p>
+      </figcaption>
+    </figure>
+    <button type="button" class="nav prev" aria-label="Previous photo">←</button>
+    <button type="button" class="nav next" aria-label="Next photo">→</button>
+    <button type="button" class="close" aria-label="Close">✕</button>
+    <span class="count" aria-live="polite"></span>
+  </dialog>
+
+  <script type="application/json" id="gallery-data" set:html={JSON.stringify(details)} />
+</BaseLayout>
+
+<script>
+  type Detail = { src: string; srcset: string; alt: string; caption: string; meta: string; camera: string };
+
+  const data: Detail[] = JSON.parse(document.getElementById('gallery-data')!.textContent!);
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const img = dialog.querySelector('img')!;
+  const caption = dialog.querySelector<HTMLElement>('.caption')!;
+  const details = dialog.querySelector<HTMLElement>('.details')!;
+  const camera = dialog.querySelector<HTMLElement>('.camera')!;
+  const count = dialog.querySelector<HTMLElement>('.count')!;
+  let current = 0;
+
+  function show(i: number) {
+    current = (i + data.length) % data.length;
+    const d = data[current];
+    img.srcset = d.srcset;
+    img.src = d.src;
+    img.alt = d.alt;
+    caption.textContent = d.caption;
+    details.textContent = d.meta;
+    camera.textContent = d.camera;
+    count.textContent = `${current + 1} / ${data.length}`;
+    // Warm the next photo so arrowing through feels instant.
+    const next = data[(current + 1) % data.length];
+    const pre = new Image();
+    pre.sizes = '100vw';
+    pre.srcset = next.srcset;
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('.grid a[data-index]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(Number(a.dataset.index));
+      dialog.showModal();
+    });
+  });
+
+  dialog.querySelector('.prev')!.addEventListener('click', () => show(current - 1));
+  dialog.querySelector('.next')!.addEventListener('click', () => show(current + 1));
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+  // Click on the backdrop (outside the photo) closes.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  // Return focus to the thumbnail that was opened.
+  // (Deferred: the browser restores focus to the original opener after this event.)
+  dialog.addEventListener('close', () => {
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLAnchorElement>(`.grid a[data-index="${current}"]`)?.focus(),
+    );
+  });
+</script>
+
+<style>
+  /* Break out of the 680px text column; photos want more room. */
+  .gallery-page {
+    width: min(1200px, 100vw - 2 * var(--spacing));
+    margin-inline: calc(50% - min(600px, 50vw - var(--spacing)));
+  }
+  .intro {
+    max-width: var(--max-width);
+    margin: 0 auto 3rem;
+  }
+  .crumb {
+    margin: 0 0 1rem;
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .description {
+    font-size: 1.125rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Justified rows: each photo grows in proportion to its aspect ratio, so
+     rows fill the width without cropping and reading order stays left-to-right. */
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+  .grid::after {
+    content: '';
+    flex-grow: 999;
+  }
+  .grid li {
+    flex-grow: calc(var(--ar) * 100);
+    flex-basis: calc(var(--ar) * 280px);
+    margin: 0;
+  }
+  .grid a {
+    display: block;
+  }
+  .grid img {
+    display: block;
+    margin: 0; /* override the global img margin and border */
+    border: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar);
+    background: #eee;
+  }
+  .grid a:focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.97);
+    color: #fff;
+  }
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .lightbox figure {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3.5rem 4rem 1rem;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .lightbox img {
+    margin: 0;
+    border: 0;
+    max-width: 100%;
+    min-height: 0;
+    flex: 0 1 auto;
+    object-fit: contain;
+    pointer-events: auto;
+  }
+  .lightbox figcaption {
+    text-align: center;
+    font-size: 0.9rem;
+    max-width: var(--max-width);
+    pointer-events: auto;
+  }
+  .lightbox figcaption p {
+    margin: 0.35rem 0 0;
+  }
+  .lightbox figcaption p:empty {
+    display: none;
+  }
+  .lightbox .details,
+  .lightbox .camera {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+  .lightbox button {
+    position: absolute;
+    background: none;
+    border: 2px solid #fff;
+    color: #fff;
+    font: inherit;
+    font-size: 1.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+  }
+  .lightbox button:hover,
+  .lightbox button:focus-visible {
+    background: #fff;
+    color: #000;
+  }
+  .lightbox .prev {
+    left: 0.75rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .lightbox .next {
+    right: 0.75rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .lightbox .close {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  .lightbox .count {
+    position: absolute;
+    top: 1.4rem;
+    left: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  @media (max-width: 640px) {
+    .lightbox figure {
+      padding-inline: 0.5rem;
+    }
+    .lightbox .nav {
+      top: auto;
+      bottom: 0.75rem;
+      translate: none;
+    }
+  }
+</style>
