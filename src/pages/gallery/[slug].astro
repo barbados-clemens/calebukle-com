@@ -180,6 +180,7 @@ const details = photos.map((p) => {
   }
   .grid img {
     display: block;
+    margin: 0; /* override the global img margin */
     width: 100%;
     height: auto;
     aspect-ratio: var(--ar);
@@ -216,6 +217,7 @@ const details = photos.map((p) => {
     pointer-events: none;
   }
   .lightbox img {
+    margin: 0;
     max-width: 100%;
     min-height: 0;
     flex: 0 1 auto;

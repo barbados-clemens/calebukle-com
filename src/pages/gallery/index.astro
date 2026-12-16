@@ -43,9 +43,13 @@ const galleries = await getPublishedGalleries();
   .albums {
     list-style: none;
     padding: 0;
+    margin: 0; /* override the global ul indent */
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 2rem;
+  }
+  .albums li {
+    margin: 0;
   }
   .albums a {
     color: inherit;
@@ -59,6 +63,7 @@ const galleries = await getPublishedGalleries();
     object-fit: cover;
     border: 2px solid var(--color-border);
     display: block;
+    margin: 0;
   }
   .albums h2 {
     margin: 0.75rem 0 0.25rem;

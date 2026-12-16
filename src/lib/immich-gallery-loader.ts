@@ -75,7 +75,8 @@ interface ImmichAsset {
   checksum: string;
   thumbhash?: string | null;
   isTrashed?: boolean;
-  fileCreatedAt?: string;
+  /** Changes when the asset is edited in Immich, so it's part of the file hash. */
+  updatedAt?: string;
   exifInfo?: ImmichExif;
 }
 
@@ -91,9 +92,15 @@ function loadImmichEnv() {
   return url && apiKey ? { url, apiKey } : null;
 }
 
-async function immich<T>(env: { url: string; apiKey: string }, apiPath: string): Promise<T> {
+async function immich<T>(env: { url: string; apiKey: string }, apiPath: string, body?: unknown): Promise<T> {
   const res = await fetch(`${env.url}/api${apiPath}`, {
-    headers: { 'x-api-key': env.apiKey, accept: 'application/json' },
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {
+      'x-api-key': env.apiKey,
+      accept: 'application/json',
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {
     throw new Error(`Immich ${apiPath} → HTTP ${res.status} ${res.statusText}`);
@@ -177,18 +184,33 @@ async function buildGallery(
   slug: string,
   cfg: GalleryConfig,
 ): Promise<{ photos: GalleryPhoto[]; coverKey?: string }> {
-  const album = await immich<{ albumName: string; assets?: ImmichAsset[] }>(env, `/albums/${cfg.albumId}`);
-  if (!Array.isArray(album.assets)) {
-    throw new Error(`Immich album ${cfg.albumId} response has no "assets" list; this Immich version's API may differ.`);
+  // Immich 3.x: GET /albums/{id} returns album info and a count but no assets.
+  // The supported way to list them (with EXIF) is POST /search/metadata with
+  // filter.albumIds and cursor paging (added in v3.2.0; the top-level
+  // albumIds/page/order fields are deprecated). Needs album.read + asset.read.
+  const album = await immich<{ albumName: string; assetCount: number }>(env, `/albums/${cfg.albumId}`);
+  const found: ImmichAsset[] = [];
+  let cursor: string | undefined;
+  do {
+    const res: { assets: { items: ImmichAsset[]; nextCursor?: string | null } } = await immich(
+      env,
+      '/search/metadata',
+      {
+        filter: { albumIds: { any: [cfg.albumId] } },
+        orderBy: { field: 'localDateTime', direction: cfg.order },
+        withExif: true,
+        size: 1000,
+        ...(cursor ? { cursor } : {}),
+      },
+    );
+    found.push(...res.assets.items);
+    cursor = res.assets.nextCursor ?? undefined;
+  } while (cursor);
+  if (found.length !== album.assetCount) {
+    ctx.logger.warn(`${slug}: album has ${album.assetCount} items but search returned ${found.length}.`);
   }
 
-  const candidates = album.assets.filter(
-    (a) => a.type === 'IMAGE' && !a.isTrashed && !cfg.overrides[a.id]?.hide,
-  );
-  // Album listings may omit EXIF; fetch full asset details to be sure.
-  const assets = await mapLimit(candidates, CONCURRENCY, (a) =>
-    a.exifInfo ? Promise.resolve(a) : immich<ImmichAsset>(env, `/assets/${a.id}`),
-  );
+  const assets = found.filter((a) => a.type === 'IMAGE' && !a.isTrashed && !cfg.overrides[a.id]?.hide);
 
   const outDir = path.join(fileURLToPath(ctx.config.publicDir), PUBLIC_SUBDIR, slug);
   await mkdir(outDir, { recursive: true });
@@ -200,7 +222,7 @@ async function buildGallery(
     // File names are a hash, so Immich asset IDs never appear in the public site,
     // and change whenever the photo does (safe to cache as immutable).
     const key = createHash('sha256')
-      .update(`${asset.id}:${asset.checksum}:${asset.thumbhash ?? ''}`)
+      .update(`${asset.id}:${asset.checksum}:${asset.updatedAt ?? ''}`)
       .digest('hex')
       .slice(0, 16);
     const files = WIDTHS.map((w) => `${key}-${w}.webp`);
@@ -215,7 +237,7 @@ async function buildGallery(
     if (files.every((f) => existsSync(path.join(outDir, f))) && existsSync(metaPath)) {
       ({ width, height } = JSON.parse(await readFile(metaPath, 'utf8')));
     } else {
-      const source = await immichBytes(env, `/assets/${asset.id}/thumbnail?size=preview`);
+      const source = await immichBytes(env, `/assets/${asset.id}/thumbnail?size=preview&edited=true`);
       const base = sharp(source).rotate(); // respect orientation; output has no metadata
       const meta = await base.metadata();
       const srcW = meta.autoOrient?.width ?? meta.width ?? 0;
@@ -254,7 +276,7 @@ async function buildGallery(
       camera: cameraFields(exif, cfg.exif.camera),
       location: locationFor(exif, override.location ?? cfg.exif.location),
     };
-    return { photo, isCover: asset.id === cfg.cover, sortAt: exif.dateTimeOriginal ?? asset.fileCreatedAt ?? '' };
+    return { photo, isCover: asset.id === cfg.cover };
   });
 
   // Remove renditions of photos no longer in the album.
@@ -262,7 +284,7 @@ async function buildGallery(
     if (!keep.has(f)) await rm(path.join(outDir, f));
   }
 
-  photos.sort((a, b) => a.sortAt.localeCompare(b.sortAt) * (cfg.order === 'desc' ? -1 : 1));
+  // Order comes from Immich (localDateTime, i.e. when the photo was taken).
   const result = photos.map((p) => p.photo);
   result.forEach((p, i) => {
     if (!p.alt) p.alt = `${cfg.title}, photo ${i + 1} of ${result.length}`;
@@ -296,7 +318,7 @@ export function immichGalleryLoader(options: { base: string }): Loader {
         }
         try {
           const built = await buildGallery(ctx, env, entry.id, cfg);
-          ctx.store.set({ ...entry, data: { ...entry.data, ...built }, digest: `${entry.digest}:gallery` });
+          ctx.store.set({ ...entry, data: { ...entry.data, ...built }, digest: `${entry.digest}:gallery:${Date.now()}` });
         } catch (err) {
           // Fail the production build rather than deploy an empty gallery.
           if (isBuild) throw err;
@@ -304,18 +326,29 @@ export function immichGalleryLoader(options: { base: string }): Loader {
         }
       };
 
-      // Let Astro's glob loader parse frontmatter and render the markdown body;
-      // intercept each entry it stores so we can add the photos to it.
+      // Astro's glob loader parses frontmatter and renders the markdown body.
+      // Wrap its store so files it (re)writes later in dev also get photos.
+      const enriched = new Set<string>();
       const store = {
         ...ctx.store,
         set: (entry: Parameters<typeof ctx.store.set>[0]) => {
           const changed = ctx.store.set(entry);
-          if (changed) pending.push(enrich(entry));
+          if (changed) {
+            enriched.add(entry.id);
+            pending.push(enrich(entry));
+          }
           return changed;
         },
       };
-
       await inner.load({ ...ctx, store });
+
+      // Files glob skipped as unchanged still need fresh photos: the album may
+      // have changed in Immich even if the markdown file didn't.
+      for (const entry of ctx.store.values()) {
+        if (enriched.has(entry.id)) continue;
+        const digest = String(entry.digest ?? '').replace(/:gallery(:\d+)?$/, '');
+        pending.push(enrich({ ...entry, digest } as Parameters<typeof ctx.store.set>[0]));
+      }
       await Promise.all(pending);
     },
   };
