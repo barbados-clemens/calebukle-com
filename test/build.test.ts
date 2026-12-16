@@ -19,6 +19,7 @@ const repo = fileURLToPath(new URL('..', import.meta.url));
 let site: string;
 let mock: Mock;
 let album: MockAlbum;
+let minimal: MockAlbum;
 
 function build(env: Record<string, string | undefined>, command = 'build') {
   return new Promise<{ code: number | null; output: string }>((resolve) => {
@@ -50,7 +51,13 @@ before(async () => {
       exif: { latitude: 40.441234, longitude: -79.982345, city: 'Pittsburgh', country: 'United States of America', model: 'GFX100RF' },
     })),
   };
-  mock = await startMockImmich([album]);
+  minimal = {
+    id: randomUUID(),
+    albumName: 'Minimal Album',
+    description: 'Described in Immich.',
+    photos: [1, 2].map((i) => ({ id: randomUUID(), localDateTime: `2025-03-0${i}T10:00:00`, width: 2000, height: 3000 })),
+  };
+  mock = await startMockImmich([album, minimal]);
 
   site = await mkdtemp(path.join(tmpdir(), 'site-e2e-'));
   const files = execFileSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'utf8' }).split('\0').filter(Boolean);
@@ -68,6 +75,13 @@ before(async () => {
     path.join(site, 'src/content/galleries/e2e-trip.md'),
     `---\ntitle: E2E Trip\ndate: 2024-06-01\nalbumId: ${album.id}\nexif:\n  camera: [camera]\n  location: city\n---\n\nIntro text.\n`,
   );
+  // A gallery made the way the "New gallery" workflow makes one: only the album ID.
+  execFileSync(process.execPath, [
+    path.join(repo, 'scripts/new-gallery.mjs'),
+    '--album', `https://photos.example.com/albums/${minimal.id}`,
+    '--slug', 'e2e-minimal',
+    '--dir', path.join(site, 'src/content/galleries'),
+  ]);
 });
 
 after(async () => {
@@ -109,6 +123,15 @@ test('builds: failures stop the build, and a later build still gets the photos',
     assert.ok(index.includes('href="/gallery/e2e-trip"'), 'gallery index does not link the album');
     const webp = (await readdir(path.join(site, 'dist/_gallery/e2e-trip'))).filter((f) => f.endsWith('.webp'));
     assert.equal(webp.length, 15);
+
+    // The albumId-only gallery takes its title, description and date from Immich.
+    const min = await readFile(path.join(site, 'dist/gallery/e2e-minimal/index.html'), 'utf8');
+    assert.ok(min.includes('<title>Minimal Album | Gallery | Caleb Ukle</title>'), 'title not from Immich');
+    assert.ok(min.includes('Described in Immich.'), 'description not from Immich');
+    assert.ok(min.includes('datetime="2025-03-01T10:00:00.000Z"'), 'date not from Immich');
+    assert.ok(index.includes('href="/gallery/e2e-minimal"'));
+    // Newest first.
+    assert.ok(index.indexOf('/gallery/e2e-minimal') < index.indexOf('/gallery/e2e-trip'), 'galleries not sorted by date');
   };
 
   // Dev/sync without credentials only warns, and caches the entry with no
@@ -123,7 +146,7 @@ test('builds: failures stop the build, and a later build still gets the photos',
   await t.test('the next good build renders the gallery', async () => {
     const res = await build(immichEnv());
     assert.equal(res.code, 0, res.output);
-    assert.equal(mock.downloads.length, 5);
+    assert.equal(mock.downloads.length, 7);
     await check();
   });
 

@@ -239,6 +239,22 @@ describe('buildGallery against a spec-checked Immich', () => {
     assert.equal(filmStockFrom(undefined), undefined);
   });
 
+  test('title, description and date default to the Immich album; frontmatter overrides', async () => {
+    album.description = '  Ten days in March.  ';
+    const fromImmich = await buildGallery(ctx(), env(), 'trip', config(album.id, { title: undefined }));
+    assert.equal(fromImmich.title, 'Test album');
+    assert.equal(fromImmich.description, 'Ten days in March.');
+    assert.equal(fromImmich.date.toISOString(), '2024-06-01T10:00:00.000Z'); // earliest photo
+    assert.equal(fromImmich.photos[0].alt, 'Test album, photo 1 of 5');
+
+    const date = new Date('2023-01-02');
+    const own = await buildGallery(ctx(), env(), 'trip', config(album.id, { title: 'Mine', description: 'My words', date }));
+    assert.deepEqual([own.title, own.description, own.date], ['Mine', 'My words', date]);
+
+    album.description = '';
+    assert.equal((await buildGallery(ctx(), env(), 'trip', config(album.id))).description, undefined);
+  });
+
   test('hidden photos and cover', async () => {
     const [first, second, third, fourth] = [...album.photos].sort((a, b) => a.localDateTime.localeCompare(b.localDateTime));
     album.thumbnailId = fourth.id; // the album's cover in Immich

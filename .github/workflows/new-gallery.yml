@@ -1,0 +1,88 @@
+name: New gallery
+
+# Fill in the form under Actions → New gallery → Run workflow. It adds
+# src/content/galleries/<url name>.md on a new branch and opens a pull request;
+# merge the PR to publish. Title, description and date come from the Immich album.
+on:
+  workflow_dispatch:
+    inputs:
+      album:
+        description: Immich album URL (or just its ID)
+        required: true
+        type: string
+      slug:
+        description: 'URL name: /gallery/<this>, e.g. iceland-2026'
+        required: true
+        type: string
+      camera:
+        description: 'Camera info under photos. basic: camera, lens, film. full: also focal length, aperture, shutter, ISO'
+        type: choice
+        options: [basic, full, none]
+        default: basic
+      location:
+        description: 'Location under photos. coarse: ~1 km coordinates'
+        type: choice
+        options: [none, country, region, city, coarse]
+        default: none
+      draft:
+        description: Draft (hidden from the site until you remove "draft" from the file)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: new-gallery-${{ inputs.slug }}
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+
+      # Inputs go through env, never straight into the script, so nothing typed
+      # in the form can run as a shell command.
+      - name: Write the gallery file
+        id: file
+        env:
+          ALBUM: ${{ inputs.album }}
+          SLUG: ${{ inputs.slug }}
+          CAMERA: ${{ inputs.camera }}
+          LOCATION: ${{ inputs.location }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          args=(--album "$ALBUM" --slug "$SLUG" --camera "$CAMERA" --location "$LOCATION")
+          [ "$DRAFT" = "true" ] && args+=(--draft)
+          file=$(node scripts/new-gallery.mjs "${args[@]}")
+          slug=$(basename "$file" .md)
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "branch=gallery/$slug" >> "$GITHUB_OUTPUT"
+          { echo '```yaml'; cat "$file"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Push a branch and open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.file.outputs.file }}
+          SLUG: ${{ steps.file.outputs.slug }}
+          BRANCH: ${{ steps.file.outputs.branch }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "::error::Branch $BRANCH already exists. Merge or delete it, or pick another URL name."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add "$FILE"
+          git commit -m "Add gallery: $SLUG"
+          git push origin "$BRANCH"
+          body=$(printf 'Adds `%s`.\n\nTitle, description and date come from the Immich album. Check the Cloudflare preview below, then merge to publish at /gallery/%s.\n\n```yaml\n%s\n```\n' "$FILE" "$SLUG" "$(cat "$FILE")")
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Add gallery: $SLUG" -f head="$BRANCH" -f base="$BASE" -f body="$body" --jq .html_url)
+          echo "Pull request: $url" | tee -a "$GITHUB_STEP_SUMMARY"

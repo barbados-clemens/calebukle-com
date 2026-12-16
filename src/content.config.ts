@@ -24,9 +24,10 @@ const locationLevel = z.enum(['none', 'country', 'region', 'city', 'coarse']);
 const galleries = defineCollection({
   loader: immichGalleryLoader({ base: './src/content/galleries' }),
   schema: z.object({
-    title: z.string(),
+    /** Optional: default to the Immich album's name, description and start date. */
+    title: z.string().optional(),
     description: z.string().optional(),
-    date: z.coerce.date(),
+    date: z.coerce.date().optional(),
     /** Immich album ID (from the album URL), not its name. */
     albumId: z.uuid(),
     /** Immich asset ID to use as the cover; defaults to the album's cover in Immich, then the first photo. */

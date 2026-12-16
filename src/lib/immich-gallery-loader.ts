@@ -31,7 +31,10 @@ export type LocationLevel = 'none' | 'country' | 'region' | 'city' | 'coarse';
 export type CameraField = 'camera' | 'lens' | 'film' | 'focalLength' | 'aperture' | 'shutter' | 'iso';
 
 export interface GalleryConfig {
-  title: string;
+  /** Optional in frontmatter: title, description and date default to the Immich album's. */
+  title?: string;
+  description?: string;
+  date?: Date;
   albumId: string;
   draft: boolean;
   cover?: string;
@@ -216,15 +219,24 @@ export async function buildGallery(
   env: ImmichEnv,
   slug: string,
   cfg: GalleryConfig,
-): Promise<{ photos: GalleryPhoto[]; coverKey?: string }> {
+): Promise<{ photos: GalleryPhoto[]; coverKey?: string; title: string; description?: string; date: Date }> {
   // Immich 3.x: GET /albums/{id} returns album info and a count but no assets.
   // The supported way to list them (with EXIF) is POST /search/metadata with
   // filter.albumIds and cursor paging (added in v3.2.0; the top-level
   // albumIds/page/order fields are deprecated). Needs album.read + asset.read.
-  const album = await immich<{ albumName: string; assetCount: number; albumThumbnailAssetId?: string | null }>(
-    env,
-    `/albums/${cfg.albumId}`,
-  );
+  const album = await immich<{
+    albumName: string;
+    description?: string;
+    assetCount: number;
+    albumThumbnailAssetId?: string | null;
+    startDate?: string;
+    createdAt: string;
+  }>(env, `/albums/${cfg.albumId}`);
+  // Frontmatter wins; otherwise use the album's own name, description and
+  // start date (its earliest photo), so a gallery file can be just an albumId.
+  const title = cfg.title ?? album.albumName;
+  const description = cfg.description ?? (album.description?.trim() || undefined);
+  const date = cfg.date ?? new Date(album.startDate ?? album.createdAt);
   const found: ImmichAsset[] = [];
   let cursor: string | undefined;
   do {
@@ -328,7 +340,7 @@ export async function buildGallery(
   // Order comes from Immich (localDateTime, i.e. when the photo was taken).
   const result = photos.map((p) => p.photo);
   result.forEach((p, i) => {
-    if (!p.alt) p.alt = `${cfg.title}, photo ${i + 1} of ${result.length}`;
+    if (!p.alt) p.alt = `${title}, photo ${i + 1} of ${result.length}`;
   });
 
   // Cover: frontmatter `cover`, else the album's cover in Immich, else the first photo.
@@ -338,7 +350,7 @@ export async function buildGallery(
   }
   const cover = visible(cfg.cover) ?? visible(album.albumThumbnailAssetId);
   ctx.logger.info(`${slug}: ${result.length} photos from "${album.albumName}"`);
-  return { photos: result, coverKey: cover?.photo.key };
+  return { photos: result, coverKey: cover?.photo.key, title, description, date };
 }
 
 export function immichGalleryLoader(options: { base: string }): Loader {
