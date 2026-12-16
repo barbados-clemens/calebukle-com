@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { galleryFile } from '../scripts/new-gallery.mjs';
+import { randomUUID } from 'node:crypto';
+import { galleryFile, resolveSlug, slugify } from '../scripts/new-gallery.mjs';
+import { startMockImmich } from './immich-mock.ts';
 
 const id = '149c877c-0799-40bf-a5f1-f6984b72e26d';
 
@@ -37,4 +39,38 @@ test('rejects bad input with a readable message', () => {
   }
   assert.throws(() => galleryFile({ album: id, slug: 'trip', camera: 'some' }), /camera must be one of/);
   assert.throws(() => galleryFile({ album: id, slug: 'trip', location: 'street' }), /location must be one of/);
+});
+
+test('slugify makes URL names from album names', () => {
+  for (const [name, slug] of [
+    ['Learning film', 'learning-film'],
+    ['Iceland 2026', 'iceland-2026'],
+    ["Café & Bars: Lisbon '25!", 'cafe-bars-lisbon-25'],
+    ["Caleb's  birthday", 'calebs-birthday'],
+    ['  --Ring road--  ', 'ring-road'],
+    ['🎞️', ''],
+    ['a'.repeat(59) + ' b', 'a'.repeat(59)],
+  ]) {
+    assert.equal(slugify(name), slug, name);
+  }
+});
+
+test('without a URL name, it is made from the album name in Immich', async () => {
+  const album = { id: randomUUID(), albumName: 'Road Trip: Utah 2025', photos: [] };
+  const mock = await startMockImmich([album]);
+  try {
+    const env = { IMMICH_URL: mock.url + '/', IMMICH_API_KEY: mock.apiKey };
+    const input = { album: `${mock.url}/albums/${album.id}` };
+    assert.equal(await resolveSlug(input, env), 'road-trip-utah-2025');
+    assert.equal(await resolveSlug({ ...input, slug: 'utah' }, {}), 'utah', 'a given URL name needs no Immich');
+    assert.deepEqual(mock.violations, []);
+
+    await assert.rejects(resolveSlug(input, { ...env, IMMICH_API_KEY: 'wrong' }), /401.*album\.read/);
+    await assert.rejects(resolveSlug({ album: randomUUID() }, env), /album ID right/);
+    await assert.rejects(resolveSlug(input, {}), /--slug.*IMMICH_URL/);
+    album.albumName = '🎞️';
+    await assert.rejects(resolveSlug(input, env), /Couldn't make a URL name/);
+  } finally {
+    await mock.close();
+  }
 });

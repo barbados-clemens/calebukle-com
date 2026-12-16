@@ -3,6 +3,8 @@ name: New gallery
 # Fill in the form under Actions → New gallery → Run workflow. It adds
 # src/content/galleries/<url name>.md on a new branch and opens a pull request;
 # merge the PR to publish. Title, description and date come from the Immich album.
+# Needs IMMICH_URL (repo variable or secret) and secret IMMICH_API_KEY (album.read) to make
+# the URL name from the album name; without them, fill in the URL name field.
 on:
   workflow_dispatch:
     inputs:
@@ -11,8 +13,8 @@ on:
         required: true
         type: string
       slug:
-        description: 'URL name: /gallery/<this>, e.g. iceland-2026'
-        required: true
+        description: 'URL name: /gallery/<this>. Leave empty to use the album name ("Iceland 2026" → iceland-2026)'
+        required: false
         type: string
       camera:
         description: 'Camera info under photos. basic: camera, lens, film. full: also focal length, aperture, shutter, ISO'
@@ -34,7 +36,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: new-gallery-${{ inputs.slug }}
+  group: new-gallery-${{ inputs.album }}
 
 jobs:
   create:
@@ -55,8 +57,11 @@ jobs:
           CAMERA: ${{ inputs.camera }}
           LOCATION: ${{ inputs.location }}
           DRAFT: ${{ inputs.draft }}
+          IMMICH_URL: ${{ vars.IMMICH_URL || secrets.IMMICH_URL }}
+          IMMICH_API_KEY: ${{ secrets.IMMICH_API_KEY }}
         run: |
-          args=(--album "$ALBUM" --slug "$SLUG" --camera "$CAMERA" --location "$LOCATION")
+          args=(--album "$ALBUM" --camera "$CAMERA" --location "$LOCATION")
+          [ -n "$SLUG" ] && args+=(--slug "$SLUG")
           [ "$DRAFT" = "true" ] && args+=(--draft)
           file=$(node scripts/new-gallery.mjs "${args[@]}")
           slug=$(basename "$file" .md)

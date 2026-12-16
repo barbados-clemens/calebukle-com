@@ -6,7 +6,8 @@
  */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
@@ -75,13 +76,14 @@ before(async () => {
     path.join(site, 'src/content/galleries/e2e-trip.md'),
     `---\ntitle: E2E Trip\ndate: 2024-06-01\nalbumId: ${album.id}\nexif:\n  camera: [camera]\n  location: city\n---\n\nIntro text.\n`,
   );
-  // A gallery made the way the "New gallery" workflow makes one: only the album ID.
-  execFileSync(process.execPath, [
+  // A gallery made the way the "New gallery" workflow makes one: only the album
+  // URL, with the URL name made from the album name ("Minimal Album").
+  // Async: the mock Immich runs in this process, so a sync call would deadlock.
+  await promisify(execFile)(process.execPath, [
     path.join(repo, 'scripts/new-gallery.mjs'),
     '--album', `https://photos.example.com/albums/${minimal.id}`,
-    '--slug', 'e2e-minimal',
     '--dir', path.join(site, 'src/content/galleries'),
-  ]);
+  ], { env: { ...process.env, IMMICH_URL: mock.url, IMMICH_API_KEY: mock.apiKey } });
 });
 
 after(async () => {
@@ -125,13 +127,13 @@ test('builds: failures stop the build, and a later build still gets the photos',
     assert.equal(webp.length, 15);
 
     // The albumId-only gallery takes its title, description and date from Immich.
-    const min = await readFile(path.join(site, 'dist/gallery/e2e-minimal/index.html'), 'utf8');
+    const min = await readFile(path.join(site, 'dist/gallery/minimal-album/index.html'), 'utf8');
     assert.ok(min.includes('<title>Minimal Album | Gallery | Caleb Ukle</title>'), 'title not from Immich');
     assert.ok(min.includes('Described in Immich.'), 'description not from Immich');
     assert.ok(min.includes('datetime="2025-03-01T10:00:00.000Z"'), 'date not from Immich');
-    assert.ok(index.includes('href="/gallery/e2e-minimal"'));
+    assert.ok(index.includes('href="/gallery/minimal-album"'));
     // Newest first.
-    assert.ok(index.indexOf('/gallery/e2e-minimal') < index.indexOf('/gallery/e2e-trip'), 'galleries not sorted by date');
+    assert.ok(index.indexOf('/gallery/minimal-album') < index.indexOf('/gallery/e2e-trip'), 'galleries not sorted by date');
   };
 
   // Dev/sync without credentials only warns, and caches the entry with no
