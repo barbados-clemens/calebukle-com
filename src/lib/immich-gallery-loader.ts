@@ -7,7 +7,8 @@
  *   2. downloads Immich's "preview" rendition of each photo,
  *   3. resizes it with sharp into a few WebP widths with ALL metadata stripped,
  *      writing them to public/_gallery/ (gitignored, copied into dist/),
- *   4. attaches only the EXIF fields the gallery's frontmatter allows.
+ *   4. attaches only the EXIF fields the gallery's frontmatter allows (plus
+ *      film stock, read from an Immich tag like "Film stock: Kodak Tri-X 400").
  *
  * Nothing from Immich is fetched at runtime, and EXIF that isn't allowed by
  * frontmatter never reaches page data or image files.
@@ -27,7 +28,7 @@ const CONCURRENCY = 6;
 const PUBLIC_SUBDIR = '_gallery';
 
 export type LocationLevel = 'none' | 'country' | 'region' | 'city' | 'coarse';
-export type CameraField = 'camera' | 'lens' | 'focalLength' | 'aperture' | 'shutter' | 'iso';
+export type CameraField = 'camera' | 'lens' | 'film' | 'focalLength' | 'aperture' | 'shutter' | 'iso';
 
 export interface GalleryConfig {
   title: string;
@@ -127,7 +128,20 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out;
 }
 
-function cameraFields(exif: ImmichExif, fields: CameraField[]): string[] {
+/**
+ * Film stock from the asset's Immich tags. Immich turns keywords embedded in a
+ * file (e.g. by a scanning app) into tags, so a tag "Film stock: Kodak Tri-X 400"
+ * or a nested "Film stock/Kodak Tri-X 400" both give "Kodak Tri-X 400".
+ */
+export function filmStockFrom(tags: { value: string }[] | undefined): string | undefined {
+  for (const tag of tags ?? []) {
+    const m = tag.value.match(/^film(?:[ _-]?stock)?\s*[:/]\s*(.+)$/i);
+    if (m) return m[1].trim();
+  }
+  return undefined;
+}
+
+function cameraFields(exif: ImmichExif, fields: CameraField[], film?: string): string[] {
   const out: string[] = [];
   for (const field of fields) {
     switch (field) {
@@ -139,6 +153,9 @@ function cameraFields(exif: ImmichExif, fields: CameraField[]): string[] {
       }
       case 'lens':
         if (exif.lensModel) out.push(exif.lensModel.trim());
+        break;
+      case 'film':
+        if (film) out.push(film);
         break;
       case 'focalLength':
         if (exif.focalLength) out.push(`${Math.round(exif.focalLength)}mm`);
@@ -274,6 +291,11 @@ export async function buildGallery(
     const cut = WIDTHS.findIndex((w) => w >= width);
     const usable = cut === -1 ? [...WIDTHS] : WIDTHS.slice(0, cut + 1);
     const caption = exif.description?.trim() || undefined;
+    // Search results don't include tags; the asset itself does (same asset.read
+    // permission). Only fetched when the gallery shows film stock.
+    const film = cfg.exif.camera.includes('film')
+      ? filmStockFrom((await immich<{ tags?: { value: string }[] }>(env, `/assets/${asset.id}`)).tags)
+      : undefined;
 
     const photo: GalleryPhoto = {
       key,
@@ -284,7 +306,7 @@ export async function buildGallery(
       src: `${urlBase}/${key}-${usable[usable.length - 1]}.webp`,
       srcset: usable.map((w) => `${urlBase}/${key}-${w}.webp ${Math.min(w, width)}w`).join(', '),
       takenAt: cfg.exif.date ? (exif.dateTimeOriginal ?? undefined) : undefined,
-      camera: cameraFields(exif, cfg.exif.camera),
+      camera: cameraFields(exif, cfg.exif.camera, film),
       location: locationFor(exif, override.location ?? cfg.exif.location),
     };
     return { photo, isCover: asset.id === cfg.cover };

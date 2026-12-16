@@ -84,6 +84,8 @@ export interface MockPhoto {
   height: number;
   checksum?: string;
   updatedAt?: string;
+  /** Immich tag values, e.g. "Film stock: Kodak Tri-X 400". */
+  tags?: string[];
   exif?: Partial<Record<'make' | 'model' | 'lensModel' | 'exposureTime' | 'city' | 'state' | 'country' | 'description', string>> &
     Partial<Record<'fNumber' | 'focalLength' | 'iso' | 'latitude' | 'longitude', number>>;
 }
@@ -329,6 +331,21 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
                 nextCursor: more ? Buffer.from(String(start + pageSize)).toString('base64url') : null,
                 nextPage: null,
               },
+            },
+            ok,
+          );
+        }
+
+        case '/assets/{id}': {
+          const photo = [...mock.albums.values()].flatMap((a) => a.photos).find((p) => p.id === route.params.id);
+          if (!photo) return send(400, { message: 'Not found or no asset.read access' });
+          const now = '2024-01-01T00:00:00.000Z';
+          return send(
+            200,
+            {
+              ...assetDto(photo, true),
+              owner: OWNER,
+              tags: (photo.tags ?? []).map((value) => ({ id: randomUUID(), name: value.split('/').pop(), value, createdAt: now, updatedAt: now })),
             },
             ok,
           );

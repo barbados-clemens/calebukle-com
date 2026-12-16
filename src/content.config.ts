@@ -37,7 +37,7 @@ const galleries = defineCollection({
     exif: z
       .object({
         camera: z
-          .array(z.enum(['camera', 'lens', 'focalLength', 'aperture', 'shutter', 'iso']))
+          .array(z.enum(['camera', 'lens', 'film', 'focalLength', 'aperture', 'shutter', 'iso']))
           .default([]),
         location: locationLevel.default('none'),
         date: z.boolean().default(true),

@@ -12,6 +12,7 @@ import { writeFile } from 'node:fs/promises';
 const USED = [
   ['get', '/albums/{id}'],
   ['post', '/search/metadata'],
+  ['get', '/assets/{id}'],
   ['get', '/assets/{id}/thumbnail'],
 ];
 

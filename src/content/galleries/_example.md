@@ -12,7 +12,8 @@ albumId: 00000000-0000-0000-0000-000000000000
 
 # What to SHOW under each photo. Image files are always stripped of all EXIF.
 exif:
-  camera: [camera, lens, focalLength, aperture, shutter, iso]
+  # film: from an Immich tag like "Film stock: Kodak Tri-X 400" (shown when present)
+  camera: [camera, lens, film, focalLength, aperture, shutter, iso]
   location: city   # none | country | region | city | coarse (~1 km coords)
   date: true
 

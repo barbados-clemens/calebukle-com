@@ -146,7 +146,7 @@ const details = photos.map((p) => {
   }
   .intro {
     max-width: var(--max-width);
-    margin: 0 auto 2rem;
+    margin: 0 auto 3rem;
   }
   .crumb {
     margin: 0 0 1rem;
@@ -164,7 +164,7 @@ const details = photos.map((p) => {
     margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: clamp(1rem, 3vw, 2.5rem);
   }
   .grid::after {
     content: '';
@@ -172,7 +172,7 @@ const details = photos.map((p) => {
   }
   .grid li {
     flex-grow: calc(var(--ar) * 100);
-    flex-basis: calc(var(--ar) * 240px);
+    flex-basis: calc(var(--ar) * 280px);
     margin: 0;
   }
   .grid a {
@@ -180,7 +180,8 @@ const details = photos.map((p) => {
   }
   .grid img {
     display: block;
-    margin: 0; /* override the global img margin */
+    margin: 0; /* override the global img margin and border */
+    border: 0;
     width: 100%;
     height: auto;
     aspect-ratio: var(--ar);
@@ -218,6 +219,7 @@ const details = photos.map((p) => {
   }
   .lightbox img {
     margin: 0;
+    border: 0;
     max-width: 100%;
     min-height: 0;
     flex: 0 1 auto;

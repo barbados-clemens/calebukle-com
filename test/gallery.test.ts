@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { buildGallery, type GalleryConfig } from '../src/lib/immich-gallery-loader.ts';
+import { buildGallery, filmStockFrom, type GalleryConfig } from '../src/lib/immich-gallery-loader.ts';
 import { startMockImmich, type Mock, type MockAlbum, type MockPhoto } from './immich-mock.ts';
 
 const photo = (localDateTime: string, extra: Partial<MockPhoto> = {}): MockPhoto => ({
@@ -210,6 +210,33 @@ describe('buildGallery against a spec-checked Immich', () => {
       const r = await buildGallery(ctx(), env(), 'trip', config(album.id, { exif: { camera: [], location: level, date: false } }));
       assert.deepEqual(r.photos[0].location, { label });
     }
+  });
+
+  test('film stock comes from Immich tags, and is only fetched when shown', async () => {
+    const sorted = [...album.photos].sort((a, b) => a.localDateTime.localeCompare(b.localDateTime));
+    sorted[0].tags = ['Travel', 'Film stock: Kodak Tri-X 400'];
+    sorted[1].tags = ['Film stock/CineStill BwXX']; // nested tag
+    await buildGallery(ctx(), env(), 'trip', config(album.id, { exif: { camera: ['camera', 'lens'], location: 'none', date: false } }));
+    assert.ok(!mock.requests.some((r) => /^GET \/api\/assets\/[^/]+$/.test(r.split('?')[0])), 'fetched assets though film is not shown');
+
+    const r = await buildGallery(ctx(), env(), 'trip', config(album.id, { exif: { camera: ['camera', 'film'], location: 'none', date: false } }));
+    assert.deepEqual(r.photos[0].camera, ['FUJIFILM GFX100RF', 'Kodak Tri-X 400']);
+    assert.deepEqual(r.photos[1].camera, ['FUJIFILM GFX100RF', 'CineStill BwXX']);
+    assert.deepEqual(r.photos[3].camera, ['FUJIFILM GFX100RF'], 'no film tag, nothing shown');
+  });
+
+  test('filmStockFrom', () => {
+    for (const [value, film] of [
+      ['Film stock: Kodak Portra 400', 'Kodak Portra 400'],
+      ['film stock:Ilford HP5', 'Ilford HP5'],
+      ['Film: Fuji C200', 'Fuji C200'],
+      ['Film Stock/Kodak Gold 200', 'Kodak Gold 200'],
+      ['Filmmaking', undefined],
+      ['Travel', undefined],
+    ] as const) {
+      assert.equal(filmStockFrom([{ value }]), film, value);
+    }
+    assert.equal(filmStockFrom(undefined), undefined);
   });
 
   test('hidden photos and cover', async () => {

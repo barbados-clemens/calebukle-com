@@ -46,7 +46,7 @@ const galleries = await getPublishedGalleries();
     margin: 0; /* override the global ul indent */
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 2rem;
+    gap: 3rem 2.5rem;
   }
   .albums li {
     margin: 0;
@@ -61,7 +61,7 @@ const galleries = await getPublishedGalleries();
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    border: 2px solid var(--color-border);
+    border: 0;
     display: block;
     margin: 0;
   }
