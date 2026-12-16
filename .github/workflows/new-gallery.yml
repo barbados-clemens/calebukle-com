@@ -46,6 +46,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          # The script has no dependencies. Without this, setup-node sees
+          # "packageManager: pnpm" in package.json and fails looking for pnpm.
+          package-manager-cache: false
 
       # Inputs go through env, never straight into the script, so nothing typed
       # in the form can run as a shell command.
