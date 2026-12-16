@@ -16,7 +16,7 @@ export async function GET(context: APIContext) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publish_date,
-      link: `/blog/${post.id.replace('.md', '')}`,
+      link: `/blog/${post.id}`,
       author: post.data.author,
       categories: post.data.tags,
     })),
