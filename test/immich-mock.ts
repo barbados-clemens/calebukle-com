@@ -269,6 +269,11 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
       if (req.headers['x-api-key'] !== apiKey) return send(401, { message: 'Invalid API key' });
 
       checkParams(label, route.op, route.params, url.searchParams, mock.violations);
+      // Immich v4 no longer parses form bodies: JSON requests must say so.
+      if (method === 'post' && !String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+        mock.violations.push(`${label}: request body sent without Content-Type: application/json`);
+        return send(400, { message: 'Unsupported content type' });
+      }
       const body = await readJson(req);
       const bodySchema = route.op.requestBody?.content?.['application/json']?.schema;
       if (bodySchema) {
