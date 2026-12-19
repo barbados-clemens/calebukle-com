@@ -226,7 +226,7 @@ export async function buildGallery(
   // albumIds/page/order fields are deprecated). Needs album.read + asset.read.
   const album = await immich<{
     albumName: string;
-    description?: string;
+    description?: string | null; // "" in Immich 3; may be null from v4
     assetCount: number;
     albumThumbnailAssetId?: string | null;
     startDate?: string;

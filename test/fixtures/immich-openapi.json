@@ -1,10 +1,10 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.1.0",
   "info": {
-    "title": "Immich",
+    "contact": {},
     "description": "Immich API",
-    "version": "3.4.2",
-    "contact": {}
+    "title": "Immich",
+    "version": "4.0.0"
   },
   "paths": {
     "/albums/{id}": {
@@ -13,9 +13,9 @@
         "operationId": "getAlbumInfo",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -23,17 +23,17 @@
             }
           },
           {
+            "in": "query",
             "name": "key",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
+            "in": "query",
             "name": "slug",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -68,16 +68,16 @@
         ],
         "x-immich-history": [
           {
-            "version": "v1",
-            "state": "Added"
+            "state": "Added",
+            "version": "v1"
           },
           {
-            "version": "v1",
-            "state": "Beta"
+            "state": "Beta",
+            "version": "v1"
           },
           {
-            "version": "v2",
-            "state": "Stable"
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "album.read",
@@ -90,17 +90,17 @@
         "operationId": "searchAssets",
         "parameters": [
           {
+            "in": "query",
             "name": "key",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
+            "in": "query",
             "name": "slug",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -145,16 +145,16 @@
         ],
         "x-immich-history": [
           {
-            "version": "v1",
-            "state": "Added"
+            "state": "Added",
+            "version": "v1"
           },
           {
-            "version": "v1",
-            "state": "Beta"
+            "state": "Beta",
+            "version": "v1"
           },
           {
-            "version": "v2",
-            "state": "Stable"
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "asset.read",
@@ -167,9 +167,9 @@
         "operationId": "getAssetInfo",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -177,17 +177,17 @@
             }
           },
           {
+            "in": "query",
             "name": "key",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
+            "in": "query",
             "name": "slug",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -222,16 +222,16 @@
         ],
         "x-immich-history": [
           {
-            "version": "v1",
-            "state": "Added"
+            "state": "Added",
+            "version": "v1"
           },
           {
-            "version": "v1",
-            "state": "Beta"
+            "state": "Beta",
+            "version": "v1"
           },
           {
-            "version": "v2",
-            "state": "Stable"
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "asset.read",
@@ -244,18 +244,18 @@
         "operationId": "viewAsset",
         "parameters": [
           {
+            "description": "Return edited asset if available",
+            "in": "query",
             "name": "edited",
             "required": false,
-            "in": "query",
-            "description": "Return edited asset if available",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -263,32 +263,37 @@
             }
           },
           {
+            "in": "query",
             "name": "key",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
+            "in": "query",
             "name": "size",
             "required": false,
-            "in": "query",
-            "x-immich-history": [
-              {
-                "version": "v3",
-                "state": "Updated",
-                "description": "Specifying 'original' is deprecated. Use the original endpoint directly instead"
-              }
-            ],
             "schema": {
               "$ref": "#/components/schemas/AssetMediaSize"
-            }
+            },
+            "x-immich-history": [
+              {
+                "description": "Specifying 'original' is deprecated. Use the original endpoint directly instead",
+                "state": "Updated",
+                "version": "v3"
+              },
+              {
+                "description": "Specifying 'original' is no longer supported. Use the original endpoint instead",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           {
+            "in": "query",
             "name": "slug",
             "required": false,
-            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -324,16 +329,16 @@
         ],
         "x-immich-history": [
           {
-            "version": "v1",
-            "state": "Added"
+            "state": "Added",
+            "version": "v1"
           },
           {
-            "version": "v1",
-            "state": "Beta"
+            "state": "Beta",
+            "version": "v1"
           },
           {
-            "version": "v2",
-            "state": "Stable"
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "asset.view",
@@ -352,9 +357,11 @@
           "albumThumbnailAssetId": {
             "description": "Thumbnail asset ID",
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "albumUsers": {
             "description": "First entry is always the album owner. Second entry is the auth user, if it differs from the owner. The rest are ordered alphabetically.",
@@ -383,16 +390,24 @@
           },
           "description": {
             "description": "Album description",
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v3",
+                "description": "An empty string is returned instead of null for backwards compatibility.",
                 "state": "Updated",
-                "description": "An empty string is returned instead of null for backwards compatibility; null will be returned in v4."
+                "version": "v3"
+              },
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
               }
             ]
           },
@@ -413,6 +428,10 @@
           },
           "isActivityEnabled": {
             "description": "Activity feed enabled",
+            "type": "boolean"
+          },
+          "isPinned": {
+            "description": "Is album pinned",
             "type": "boolean"
           },
           "lastModifiedAssetTimestamp": {
@@ -448,6 +467,7 @@
           "hasSharedLink",
           "id",
           "isActivityEnabled",
+          "isPinned",
           "shared",
           "updatedAt"
         ],
@@ -480,7 +500,6 @@
       "AssetMediaSize": {
         "description": "Asset media size",
         "enum": [
-          "original",
           "fullsize",
           "preview",
           "thumbnail"
@@ -509,16 +528,20 @@
           "duplicateId": {
             "description": "Duplicate group ID",
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "duration": {
             "description": "Video/gif duration in milliseconds (null for static images)",
             "maximum": 2147483647,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exifInfo": {
             "$ref": "#/components/schemas/ExifResponseDto"
@@ -541,8 +564,10 @@
             "description": "Asset height",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "id": {
             "description": "Asset ID",
@@ -559,12 +584,12 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v2.5.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v2.5.0"
               },
               {
-                "version": "v2.5.0",
-                "state": "Beta"
+                "state": "Beta",
+                "version": "v2.5.0"
               }
             ],
             "x-immich-state": "Beta"
@@ -584,25 +609,29 @@
           "libraryId": {
             "description": "Library ID",
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v1",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v1"
               }
             ],
             "x-immich-state": "Deprecated"
           },
           "livePhotoVideoId": {
             "description": "Live photo video ID",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "localDateTime": {
             "description": "The local date and time when the photo/video was taken, derived from EXIF metadata. This represents the photographer's local time regardless of timezone, stored as a timezone-agnostic timestamp. Used for timeline grouping by \"local\" days and months.",
@@ -636,28 +665,15 @@
             },
             "type": "array"
           },
-          "resized": {
-            "description": "Is resized",
-            "type": "boolean",
-            "x-immich-history": [
-              {
-                "version": "v1",
-                "state": "Added"
-              },
-              {
-                "version": "v1.113.0",
-                "state": "Deprecated"
-              }
-            ],
-            "x-immich-state": "Deprecated"
-          },
           "stack": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/AssetStackResponseDto"
+              },
+              {
+                "type": "null"
               }
-            ],
-            "nullable": true
+            ]
           },
           "tags": {
             "items": {
@@ -667,8 +683,10 @@
           },
           "thumbhash": {
             "description": "Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting.",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "type": {
             "$ref": "#/components/schemas/AssetTypeEnum"
@@ -685,8 +703,10 @@
             "description": "Asset width",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -800,37 +820,37 @@
           "eq": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "gt": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "gte": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "lt": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "lte": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "ne": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           }
         },
@@ -841,40 +861,44 @@
           "eq": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "nullable": true,
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "gt": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "gte": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "lt": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "lte": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "ne": {
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "nullable": true,
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "type": "object"
@@ -935,150 +959,194 @@
           "city": {
             "default": null,
             "description": "City name",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "country": {
             "default": null,
             "description": "Country name",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "dateTimeOriginal": {
             "default": null,
             "description": "Original date/time",
             "format": "date-time",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
             "default": null,
             "description": "Image description",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "exifImageHeight": {
             "default": null,
             "description": "Image height in pixels",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exifImageWidth": {
             "default": null,
             "description": "Image width in pixels",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exposureTime": {
             "default": null,
             "description": "Exposure time",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "fNumber": {
             "default": null,
             "description": "F-number (aperture)",
             "format": "double",
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "fileSizeInByte": {
             "default": null,
             "description": "File size in bytes",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "focalLength": {
             "default": null,
             "description": "Focal length in mm",
             "format": "double",
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "iso": {
             "default": null,
             "description": "ISO sensitivity",
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "latitude": {
             "default": null,
             "description": "GPS latitude",
             "format": "double",
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "lensModel": {
             "default": null,
             "description": "Lens model",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "longitude": {
             "default": null,
             "description": "GPS longitude",
             "format": "double",
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "make": {
             "default": null,
             "description": "Camera make",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "model": {
             "default": null,
             "description": "Camera model",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "modifyDate": {
             "default": null,
             "description": "Modification date/time",
             "format": "date-time",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "orientation": {
             "default": null,
             "description": "Image orientation",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "projectionType": {
             "default": null,
             "description": "Projection type",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "rating": {
             "default": null,
             "description": "Rating",
             "maximum": 5,
             "minimum": 1,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "state": {
             "default": null,
             "description": "State/province name",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "timeZone": {
             "default": null,
             "description": "Time zone",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "type": "object"
@@ -1102,15 +1170,19 @@
         "properties": {
           "eq": {
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "ne": {
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "type": "object"
@@ -1160,16 +1232,16 @@
             "type": "array",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1180,16 +1252,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1197,20 +1269,22 @@
           "city": {
             "deprecated": true,
             "description": "Filter by city name",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1218,20 +1292,22 @@
           "country": {
             "deprecated": true,
             "description": "Filter by country name",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1241,20 +1317,20 @@
             "description": "Filter by creation date (after)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1264,20 +1340,20 @@
             "description": "Filter by creation date (before)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1288,8 +1364,8 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v3.2.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v3.2.0"
               }
             ]
           },
@@ -1299,16 +1375,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1319,16 +1395,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1337,8 +1413,8 @@
             "$ref": "#/components/schemas/SearchFilter",
             "x-immich-history": [
               {
-                "version": "v3.2.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v3.2.0"
               }
             ]
           },
@@ -1350,16 +1426,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1370,16 +1446,16 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1390,16 +1466,16 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1410,16 +1486,16 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1430,16 +1506,16 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1450,16 +1526,16 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1467,20 +1543,22 @@
           "lensModel": {
             "deprecated": true,
             "description": "Filter by lens model",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1489,21 +1567,23 @@
             "deprecated": true,
             "description": "Library ID to filter by",
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1511,20 +1591,22 @@
           "make": {
             "deprecated": true,
             "description": "Filter by camera make",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1532,20 +1614,22 @@
           "model": {
             "deprecated": true,
             "description": "Filter by camera model",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1556,16 +1640,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1576,16 +1660,16 @@
             "description": "Sort order",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1594,8 +1678,8 @@
             "$ref": "#/components/schemas/SearchOrder",
             "x-immich-history": [
               {
-                "version": "v3.2.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v3.2.0"
               }
             ]
           },
@@ -1605,16 +1689,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1625,16 +1709,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1647,16 +1731,16 @@
             "type": "integer",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1672,16 +1756,16 @@
             "type": "array",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1692,16 +1776,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1711,30 +1795,32 @@
             "description": "Filter by rating [1-5], or null for unrated",
             "maximum": 5,
             "minimum": 1,
-            "nullable": true,
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v2.6.0",
+                "description": "Using -1 as a rating is deprecated and will be removed in the next major version.",
                 "state": "Updated",
-                "description": "Using -1 as a rating is deprecated and will be removed in the next major version."
+                "version": "v2.6.0"
               },
               {
-                "version": "v3",
+                "description": "Using -1 as a rating is no longer valid.",
                 "state": "Updated",
-                "description": "Using -1 as a rating is no longer valid."
+                "version": "v3"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1749,20 +1835,22 @@
           "state": {
             "deprecated": true,
             "description": "Filter by state/province name",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1775,20 +1863,22 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             },
-            "nullable": true,
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1798,20 +1888,20 @@
             "description": "Filter by taken date (after)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1821,20 +1911,20 @@
             "description": "Filter by taken date (before)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1845,16 +1935,16 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1864,20 +1954,20 @@
             "description": "Filter by trash date (after)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1887,20 +1977,20 @@
             "description": "Filter by trash date (before)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1910,16 +2000,16 @@
             "deprecated": true,
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1929,20 +2019,20 @@
             "description": "Filter by update date (after)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1952,20 +2042,20 @@
             "description": "Filter by update date (before)",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1975,16 +2065,16 @@
             "deprecated": true,
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -1995,16 +2085,16 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -2073,8 +2163,10 @@
         "properties": {
           "eq": {
             "format": "double",
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "gt": {
             "format": "double",
@@ -2102,8 +2194,10 @@
           },
           "ne": {
             "format": "double",
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "notIn": {
             "items": {
@@ -2123,7 +2217,6 @@
           },
           "email": {
             "description": "User email",
-            "format": "email",
             "pattern": "^[\\p{L}\\p{M}\\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}-]{0,61}[\\p{L}\\p{M}\\p{N}])?(?:\\.[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}-]{0,61}[\\p{L}\\p{M}\\p{N}])?)*$",
             "type": "string"
           },
@@ -2135,7 +2228,17 @@
           },
           "name": {
             "description": "User name",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "profileChangedAt": {
             "description": "Profile change date",
@@ -2144,7 +2247,17 @@
           },
           "profileImagePath": {
             "description": "Profile image path",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "role": {
             "$ref": "#/components/schemas/PersonUserRole",
@@ -2165,11 +2278,23 @@
       "PersonOtherResponseDto": {
         "properties": {
           "birthDate": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "role": {
             "$ref": "#/components/schemas/PersonUserRole"
@@ -2193,20 +2318,22 @@
           "birthDate": {
             "description": "Person date of birth",
             "format": "date",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "color": {
             "description": "Person color (hex)",
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1.126.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1.126.0"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               }
             ],
             "x-immich-state": "Stable"
@@ -2222,12 +2349,12 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v1.126.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1.126.0"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               }
             ],
             "x-immich-state": "Stable"
@@ -2238,7 +2365,17 @@
           },
           "name": {
             "description": "Person name",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "otherPeople": {
             "items": {
@@ -2262,7 +2399,17 @@
           },
           "thumbnailPath": {
             "description": "Thumbnail path",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "updatedAt": {
             "description": "Last update date",
@@ -2270,12 +2417,12 @@
             "type": "string",
             "x-immich-history": [
               {
-                "version": "v1.107.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1.107.0"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               }
             ],
             "x-immich-state": "Stable"
@@ -2302,41 +2449,6 @@
         ],
         "type": "string"
       },
-      "SearchAlbumResponseDto": {
-        "properties": {
-          "count": {
-            "description": "Number of albums in this page",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "facets": {
-            "items": {
-              "$ref": "#/components/schemas/SearchFacetResponseDto"
-            },
-            "type": "array"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/AlbumResponseDto"
-            },
-            "type": "array"
-          },
-          "total": {
-            "description": "Total number of matching albums",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "count",
-          "facets",
-          "items",
-          "total"
-        ],
-        "type": "object"
-      },
       "SearchAssetResponseDto": {
         "properties": {
           "count": {
@@ -2344,12 +2456,6 @@
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
-          },
-          "facets": {
-            "items": {
-              "$ref": "#/components/schemas/SearchFacetResponseDto"
-            },
-            "type": "array"
           },
           "items": {
             "items": {
@@ -2359,45 +2465,36 @@
           },
           "nextCursor": {
             "description": "Cursor for the next page of results",
-            "nullable": true,
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v3.2.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v3.2.0"
               }
             ]
           },
           "nextPage": {
             "deprecated": true,
             "description": "Next page token",
-            "nullable": true,
-            "type": "string",
-            "x-immich-history": [
-              {
-                "version": "v1",
-                "state": "Added"
-              },
-              {
-                "version": "v2",
-                "state": "Stable"
-              },
-              {
-                "version": "v3.2.0",
-                "state": "Deprecated"
-              }
+            "type": [
+              "string",
+              "null"
             ],
-            "x-immich-state": "Deprecated"
-          },
-          "total": {
-            "description": "Total number of matching assets",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer",
             "x-immich-history": [
               {
-                "version": "v3.0.0",
-                "state": "Deprecated"
+                "state": "Added",
+                "version": "v1"
+              },
+              {
+                "state": "Stable",
+                "version": "v2"
+              },
+              {
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -2405,49 +2502,9 @@
         },
         "required": [
           "count",
-          "facets",
           "items",
           "nextCursor",
-          "nextPage",
-          "total"
-        ],
-        "type": "object"
-      },
-      "SearchFacetCountResponseDto": {
-        "properties": {
-          "count": {
-            "description": "Number of assets with this facet value",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "value": {
-            "description": "Facet value",
-            "type": "string"
-          }
-        },
-        "required": [
-          "count",
-          "value"
-        ],
-        "type": "object"
-      },
-      "SearchFacetResponseDto": {
-        "properties": {
-          "counts": {
-            "items": {
-              "$ref": "#/components/schemas/SearchFacetCountResponseDto"
-            },
-            "type": "array"
-          },
-          "fieldName": {
-            "description": "Facet field name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "counts",
-          "fieldName"
+          "nextPage"
         ],
         "type": "object"
       },
@@ -2686,15 +2743,11 @@
       },
       "SearchResponseDto": {
         "properties": {
-          "albums": {
-            "$ref": "#/components/schemas/SearchAlbumResponseDto"
-          },
           "assets": {
             "$ref": "#/components/schemas/SearchAssetResponseDto"
           }
         },
         "required": [
-          "albums",
           "assets"
         ],
         "type": "object"
@@ -2727,8 +2780,10 @@
       "StringFilterNullable": {
         "properties": {
           "eq": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "in": {
             "items": {
@@ -2738,8 +2793,10 @@
             "type": "array"
           },
           "ne": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "notIn": {
             "items": {
@@ -2758,8 +2815,10 @@
             "type": "string"
           },
           "eq": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "in": {
             "items": {
@@ -2773,8 +2832,10 @@
             "type": "string"
           },
           "ne": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "notIn": {
             "items": {
@@ -2873,7 +2934,6 @@
           },
           "email": {
             "description": "User email",
-            "format": "email",
             "pattern": "^[\\p{L}\\p{M}\\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}-]{0,61}[\\p{L}\\p{M}\\p{N}])?(?:\\.[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}-]{0,61}[\\p{L}\\p{M}\\p{N}])?)*$",
             "type": "string"
           },
@@ -2885,7 +2945,17 @@
           },
           "name": {
             "description": "User name",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "profileChangedAt": {
             "description": "Profile change date",
@@ -2894,7 +2964,17 @@
           },
           "profileImagePath": {
             "description": "Profile image path",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           }
         },
         "required": [

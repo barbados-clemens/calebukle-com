@@ -253,6 +253,8 @@ describe('buildGallery against a spec-checked Immich', () => {
 
     album.description = '';
     assert.equal((await buildGallery(ctx(), env(), 'trip', config(album.id))).description, undefined);
+    album.description = null; // Immich v4+ may send null instead of ''
+    assert.equal((await buildGallery(ctx(), env(), 'trip', config(album.id))).description, undefined);
   });
 
   test('hidden photos and cover', async () => {

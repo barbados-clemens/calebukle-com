@@ -31,8 +31,10 @@ function toJsonSchema(node: any): any {
     ]),
   );
   // zod builds `pattern` regexes without the u flag, so \p{...} classes (in
-  // Immich's email pattern) never match. Fall back to zod's own format check.
-  if (typeof out.pattern === 'string' && out.pattern.includes('\\p{') && out.format) delete out.pattern;
+  // Immich's email pattern) never match. Drop those patterns: the field is
+  // still type-checked, plus zod's format check where the spec gives one
+  // (v3 had format: email on it, v4 doesn't). The loader never reads emails.
+  if (typeof out.pattern === 'string' && out.pattern.includes('\\p{')) delete out.pattern;
   if (out.nullable !== true) return out;
   const { nullable: _, description: __, deprecated: ___, ...rest } = out;
   return { anyOf: [rest, { type: 'null' }] };
@@ -96,7 +98,7 @@ export interface MockAlbum {
   photos: MockPhoto[];
   /** The album's cover in Immich; defaults to its first photo, as Immich does. */
   thumbnailId?: string | null;
-  description?: string;
+  description?: string | null; // v4 allows null (v5 will always send null for none)
 }
 
 export interface Mock {
@@ -287,7 +289,9 @@ export async function startMockImmich(albums: MockAlbum[], options: { pageCap?: 
             {
               id: album.id,
               albumName: album.albumName,
-              description: album.description ?? '', // Immich 3 sends "" rather than null
+              // Immich 3 sends "" for no description; v4 may send null.
+              description: album.description === null ? null : (album.description ?? ''),
+              isPinned: false,
               // UTC form of the earliest photo's local time, as Immich reports it.
               ...(album.photos.length
                 ? { startDate: `${album.photos.map((p) => p.localDateTime).sort()[0]}.000Z` }
